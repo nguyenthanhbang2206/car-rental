@@ -5,6 +5,12 @@ import Home from "./pages/Home";
 import CarDetails from "./pages/CarDetails";
 import Cars from "./pages/Cars";
 import MyBooking from "./pages/MyBooking";
+import Footer from "./components/Footer";
+import Layout from "./pages/owner/Layout";
+import Dashboard from "./pages/owner/Dashboard";
+import AddCar from "./pages/owner/AddCar";
+import ManageCars from "./pages/owner/ManageCars";
+import ManageBooking from "./pages/owner/ManageBooking";
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
@@ -19,8 +25,19 @@ const App = () => {
           element={<CarDetails></CarDetails>}
         ></Route>
         <Route path="/cars" element={<Cars></Cars>}></Route>
-        <Route path="/my-booking" element={<MyBooking></MyBooking>}></Route>
+        <Route path="/my-bookings" element={<MyBooking></MyBooking>}></Route>
+        <Route path="/owner" element={<Layout></Layout>}>
+          <Route index element={<Dashboard></Dashboard>}></Route>
+          <Route path="add-car" element={<AddCar></AddCar>}></Route>
+          <Route path="manage-cars" element={<ManageCars></ManageCars>}></Route>
+          <Route
+            path="manage-bookings"
+            element={<ManageBooking></ManageBooking>}
+          ></Route>
+        </Route>
       </Routes>
+
+      {!isOwnerPath && <Footer></Footer>}
     </>
   );
 };

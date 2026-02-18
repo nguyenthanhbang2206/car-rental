@@ -11,12 +11,15 @@ import Dashboard from "./pages/owner/Dashboard";
 import AddCar from "./pages/owner/AddCar";
 import ManageCars from "./pages/owner/ManageCars";
 import ManageBooking from "./pages/owner/ManageBooking";
+import Login from "./components/Login";
 
 const App = () => {
   const [showLogin, setShowLogin] = useState(false);
   const isOwnerPath = useLocation().pathname.startsWith("/owner");
   return (
     <>
+      {showLogin && <Login setShowLogin={setShowLogin}></Login>}
+
       {!isOwnerPath && <Navbar setShowLogin={setShowLogin}></Navbar>}
       <Routes>
         <Route path="/" element={<Home></Home>}></Route>

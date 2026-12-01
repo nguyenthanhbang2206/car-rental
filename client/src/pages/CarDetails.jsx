@@ -1,22 +1,47 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { assets, dummyCarData } from "../assets/assets";
+import React, { useContext, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { assets } from "../assets/assets";
 import Loader from "../components/Loader";
+import { AppContext } from "../context/AppContext";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const CarDetails = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [car, setCar] = useState(null);
-  const currency = import.meta.env.VITE_CURRENCY;
+  const {
+    currency,
+    cars,
+    navigate,
+    pickupDate,
+    setPickupDate,
+    returnDate,
+    setReturnDate,
+    backendUrl,
+  } = useContext(AppContext);
 
-  const handleSubmit=async(e)=>{
-    e.preventDefault()
-    
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const { data } = await axios.post(backendUrl + "/api/bookings", {
+        car: id,
+        pickupDate,
+        returnDate,
+      });
+      if (data.success) {
+        toast.success(data.message);
+        navigate("/my-bookings");
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
 
   useEffect(() => {
-    setCar(dummyCarData.find((item) => item._id === id));
-  }, [id]);
+    setCar(cars.find((item) => item._id === id));
+  }, [id, cars]);
   return car ? (
     <div className="px-6 md:px-16 lg:px-24 xl:px-32 mt-16">
       <button
@@ -96,7 +121,10 @@ const CarDetails = () => {
           </div>
         </div>
         {/* booking form */}
-        <form  onSubmit={handleSubmit} className="shadow-lg h-max sticky top-18 rounded-xl p-6 space-y-6 text-gray-500">
+        <form
+          onSubmit={handleSubmit}
+          className="shadow-lg h-max sticky top-18 rounded-xl p-6 space-y-6 text-gray-500"
+        >
           <p className="flex items-center justify-between text-2xl text-gray-800 font-semibold">
             {car.pricePerDay}
             {currency}
@@ -110,6 +138,8 @@ const CarDetails = () => {
           <div className="flex flex-col gap-2">
             <label htmlFor="pickup-date">Từ</label>
             <input
+              value={pickupDate}
+              onChange={(e) => setPickupDate(e.target.value)}
               type="date"
               className="border border-borderColor px-3 py-2 rounded-lg"
               required
@@ -121,6 +151,8 @@ const CarDetails = () => {
           <div className="flex flex-col gap-2">
             <label htmlFor="return-date">Đến</label>
             <input
+              value={returnDate}
+              onChange={(e) => setReturnDate(e.target.value)}
               type="date"
               className="border border-borderColor px-3 py-2 rounded-lg"
               required

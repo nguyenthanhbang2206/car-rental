@@ -1,9 +1,12 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import Title from "../../components/owner/Title";
 import { assets } from "../../assets/assets";
+import axios from "axios";
+import { AppContext } from "../../context/AppContext";
+import { toast } from "react-toastify";
 
 const AddCar = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, backendUrl } = useContext(AppContext);
 
   const [image, setImage] = useState(null);
   const [car, setCar] = useState({
@@ -18,8 +21,43 @@ const AddCar = () => {
     location: "",
     description: "",
   });
+
+  const [isLoading, setIsLoading] = useState(false);
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return null;
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", image);
+      formData.append("carData", JSON.stringify(car));
+      const { data } = await axios.post(
+        backendUrl + "/api/owners/cars",
+        formData,
+      );
+      if (data.success) {
+        toast.success(data.message);
+        setImage(null);
+        setCar({
+          brand: "",
+          model: "",
+          year: 0,
+          pricePerDay: 0,
+          category: "",
+          transmission: "",
+          fuel_type: "",
+          seating_capacity: 0,
+          location: "",
+          description: "",
+        });
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
   return (
     <div className="px-5 py-10 md:px-10 flex-1">
@@ -175,7 +213,7 @@ const AddCar = () => {
             <option value="">Select a location</option>
             <option value="HN">HN</option>
             <option value="TPHCM">TPHCM</option>
-            <option value="HP">HP</option>
+            <option value="TB">TB</option>
           </select>
         </div>
         {/* car description */}
@@ -191,7 +229,7 @@ const AddCar = () => {
 
         <button className="flex items-center gap-2 px-3 py-3 mt-3 bg-primary text-white rounded-md font-medium w-max cursor-pointer">
           <img src={assets.tick_icon} alt="" />
-          Add car
+          {isLoading ? "Adding" : "Add car"}
         </button>
       </form>
     </div>

@@ -1,18 +1,64 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import Title from "../../components/owner/Title";
 import { assets, dummyCarData } from "../../assets/assets";
+import { AppContext } from "../../context/AppContext";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const ManageCars = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, backendUrl, isOwner } = useContext(AppContext);
 
   const [cars, setCars] = useState([]);
   const fetchOwnerCars = async () => {
-    setCars(dummyCarData);
+    try {
+      const { data } = await axios.get(backendUrl + "/api/owners/cars");
+      if (data.success) {
+        setCars(data.cars);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+  const toggleAvailability = async (carId) => {
+    try {
+      const { data } = await axios.put(
+        backendUrl + `/api/owners/cars/${carId}/toggle-available`,
+      );
+      if (data.success) {
+        toast.success(data.message);
+        fetchOwnerCars();
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+  const deleteCar = async (carId) => {
+    try {
+      const confirm = window.confirm("Bạn muốn xóa car?");
+      if (!confirm) {
+        return null;
+      }
+      const { data } = await axios.delete(
+        backendUrl + `/api/owners/cars/${carId}`,
+      );
+      if (data.success) {
+        toast.success(data.message);
+        fetchOwnerCars();
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
   useEffect(() => {
-    fetchOwnerCars();
-  }, [cars]);
+    isOwner && fetchOwnerCars();
+  }, [isOwner]);
   return (
     <div className="px-3 pt-10 md:px-10 w-full">
       <Title
@@ -33,7 +79,7 @@ const ManageCars = () => {
             </tr>
           </thead>
           <tbody>
-            {cars.map((car, index) => {
+            {cars.map((car, index) => (
               <tr key={index} className="border-t border-borderColor">
                 <td className="p-3 flex items-center gap-3">
                   <img
@@ -65,6 +111,8 @@ const ManageCars = () => {
 
                 <td className="flex items-center p-3">
                   <img
+                    onClick={() => toggleAvailability(car._id)}
+
                     src={
                       car.isAvaliable ? assets.eye_close_icon : assets.eye_icon
                     }
@@ -72,13 +120,15 @@ const ManageCars = () => {
                     className="cursor-pointer"
                   />
                   <img
+                    onClick={() => deleteCar(car._id)}
+
                     src={assets.delete_icon}
                     className="cursor-pointer"
                     alt=""
                   />
                 </td>
-              </tr>;
-            })}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

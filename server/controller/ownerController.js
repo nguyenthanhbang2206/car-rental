@@ -39,7 +39,7 @@ export const addCar = async (req, res) => {
 export const getCarsOfOwner = async (req, res) => {
   try {
     const cars = await Car.find({ owner: req.user._id });
-    res.json({ success: true, message: cars });
+    res.json({ success: true, cars });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }

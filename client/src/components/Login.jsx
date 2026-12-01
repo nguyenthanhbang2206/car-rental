@@ -1,12 +1,33 @@
-import React from "react";
+import axios from "axios";
+import React, { useContext } from "react";
+import { toast } from "react-toastify";
+import { AppContext } from "../context/AppContext";
 
-const Login = ({ setShowLogin }) => {
+const Login = () => {
   const [state, setState] = React.useState("login");
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const { token, setToken, navigate,backendUrl,setShowLogin } = useContext(AppContext);
   const handleSubmit = async (e) => {
     e.preventDefault();
+    try {
+      const { data } = await axios.post(backendUrl+`/api/users/${state}`, {
+        email,
+        name,
+        password,
+      });
+      if (data.success) {
+        setToken(data.token);
+        navigate('/')
+        localStorage.setItem("token", data.token)
+        setShowLogin(false)
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
   return (
     <div

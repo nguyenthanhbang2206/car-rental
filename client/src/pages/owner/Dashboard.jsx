@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { assets, dummyDashboardData } from "../../assets/assets";
 import Title from "../../components/owner/Title";
+import { AppContext } from "../../context/AppContext";
+import { toast } from "react-toastify";
+import axios from "axios";
 
 const Dashboard = () => {
   const currency = import.meta.env.VITE_CURRENCY;
+  const {isOwner,backendUrl} = useContext(AppContext)
 
   const [data, setData] = useState({
     totalCars: 0,
@@ -36,10 +40,24 @@ const Dashboard = () => {
       icon: assets.listIconColored,
     },
   ];
+  const fetchDashboard = async()=>{
+    try {
+      const {data} = await axios.get(backendUrl+"/api/owners/dashboard")
+      if(data.success){
+        setData(data.dashboardData)
+      }else{
+        toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
 
   useEffect(() => {
-    setData(dummyDashboardData);
-  }, []);
+    if(isOwner){
+      fetchDashboard()
+    }
+  }, [isOwner]);
   return (
     <div className="px-5 pt-10 md:px-10 flex-1">
       <Title

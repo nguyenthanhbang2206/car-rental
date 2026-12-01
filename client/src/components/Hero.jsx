@@ -1,8 +1,23 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { assets, cityList } from "../assets/assets";
+import { AppContext } from "../context/AppContext";
+import { toast } from "react-toastify";
 
 const Hero = () => {
   const [pickupLocation, setPickupLocation] = useState("");
+  const {pickupDate,
+    setPickupDate,
+    returnDate,
+    setReturnDate,navigate} = useContext(AppContext)
+  const handleSearch = async(e)=>{
+    e.preventDefault()
+    try {
+      navigate(`/cars?pickupLocation=${pickupLocation}&pickupDate=${pickupDate}&returnDate=${returnDate}`)
+      
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
 
   return (
     <div className="h-screen flex flex-col items-center bg-light text-center gap-14 justify-center">
@@ -10,6 +25,7 @@ const Hero = () => {
         Luxury cars on rent
       </h1>
       <form
+      onSubmit={handleSearch}
         className="flex flex-col md:flex-row items-start md:items-center justify-between p-6 rounded-lg md:rounded-full w-full max-w-80 md:max-w-200 bg-white shadow-[0px_8px_20px_rgba(0,0,0,0.1)]"
         action=""
       >
@@ -35,6 +51,8 @@ const Hero = () => {
           <div className="flex flex-col items-start gap-2">
             <label htmlFor="pickup-date">Từ</label>
             <input
+            onChange={(e)=>setPickupDate(e.target.value)}
+            value={pickupDate}
               type="date"
               id="pickup-date"
               min={new Date().toISOString().split("T")[0]}
@@ -45,6 +63,8 @@ const Hero = () => {
            <div className="flex flex-col items-start gap-2">
             <label htmlFor="return-date">Đến</label>
             <input
+            onChange={(e)=>setReturnDate(e.target.value)}
+            value={returnDate}
               type="date"
               id="return-date"
               className="text-sm text-gray-500"

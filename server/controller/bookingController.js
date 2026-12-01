@@ -1,5 +1,5 @@
-import Booking from "../models/Booking";
-import Car from "../models/Car";
+import Booking from "../models/Booking.js";
+import Car from "../models/Car.js";
 
 // check time
 export const checkAvailable = async (car, pickupDate, returnDate) => {
@@ -49,6 +49,7 @@ export const booking = async (req, res) => {
       pickupDate,
       returnDate,
       price,
+      car: carData
     });
     await newBooking.save();
     res.json({ success: true, message: "Car booked" });
@@ -62,7 +63,7 @@ export const getUserBookings = async (req, res) => {
     const bookings = await Booking.find({ user: userId })
       .populate("car")
       .sort({ createdAt: -1 });
-    res.json({ success: true, message: bookings });
+    res.json({ success: true, bookings });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }
@@ -77,7 +78,7 @@ export const getOwnerBookings = async (req, res) => {
       .populate("car user")
       .select("-user.password")
       .sort({ createdAt: -1 });
-    res.json({ success: true, message: bookings });
+    res.json({ success: true, bookings });
   } catch (error) {
     res.json({ success: false, message: error.message });
   }

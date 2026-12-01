@@ -1,19 +1,42 @@
-import React, { useEffect, useState } from "react";
-import { dummyMyBookingsData } from "../../assets/assets";
+import React, { useContext, useEffect, useState } from "react";
 import Title from "../../components/owner/Title";
+import axios from "axios";
+import { AppContext } from "../../context/AppContext";
+import { toast } from "react-toastify";
 
 const ManageBooking = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, backendUrl, isOwner } = useContext(AppContext);
 
   const [bookings, setBookings] = useState([]);
   const fetchOwnerBookings = async () => {
-    console.log(dummyMyBookingsData);
-    
-    setBookings(dummyMyBookingsData);
+    try {
+      const { data } = await axios.get(backendUrl + "/api/bookings/owners");
+      if (data.success) {
+        setBookings(data.bookings);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
+  const changeBookingStatus = async(bookingId, status)=>{
+    try {
+      const {data} = await axios.put(backendUrl+`/api/bookings/${bookingId}/status`, {status})
+      if(data.success){
+        toast.success(data.message)
+        fetchOwnerBookings()
+      }else{
+      toast.error(data.message) 
+
+      }
+    } catch (error) {
+      toast.error(error.message) 
+    }
+  }
   useEffect(() => {
-    fetchOwnerBookings();
-  }, [bookings]);
+    isOwner && fetchOwnerBookings();
+  }, [isOwner]);
 
   return (
     <div className="px-3 pt-10 md:px-10 w-full">
@@ -33,7 +56,7 @@ const ManageBooking = () => {
             </tr>
           </thead>
           <tbody>
-            {bookings.map((booking, index) => {
+            {bookings.map((booking, index) => (
               <tr
                 key={index}
                 className="border-t border-borderColor text-gray-500"
@@ -64,7 +87,7 @@ const ManageBooking = () => {
 
                 <td className="p-3">
                   {booking.status === "pending" ? (
-                    <select className="px-2 py-2 mt-1 text-gray-500 border border-borderColor rounded-md outline-none">
+                    <select onChange={(e)=>changeBookingStatus(booking._id, e.target.value)} className="px-2 py-2 mt-1 text-gray-500 border border-borderColor rounded-md outline-none">
                       <option value="pending">Pending</option>
                       <option value="cancelled">Cancelled</option>
                       <option value="confirmed">Confirmed</option>
@@ -77,8 +100,8 @@ const ManageBooking = () => {
                     </span>
                   )}
                 </td>
-              </tr>;
-            })}
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

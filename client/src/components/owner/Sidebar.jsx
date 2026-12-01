@@ -1,14 +1,25 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { assets, dummyUserData, ownerMenuLinks } from "../../assets/assets";
 import { NavLink, useLocation } from "react-router-dom";
+import { AppContext } from "../../context/AppContext";
+import axios from "axios";
+import { toast } from "react-toastify";
 
 const Sidebar = () => {
-  const user = dummyUserData;
+  const {user, backendUrl,fetchUser} = useContext(AppContext);
   const location = useLocation();
   const [image, setImage] = useState("");
   const updateImage = async () => {
-    user.image = URL.createObjectURL(image);
-    setImage("");
+    // const formData = new FormData()
+    // formData.append('/image', image)
+    // const {data} = await axios.post(backendUrl + '/api/owner/update-image', formData)
+    // if(data.success){
+    //   fetchUser()
+    //   toast.success(data.message)
+    //   setImage('')
+    // }else{
+    //   toast.error(data.message)
+    //}
   };
   return (
     <div className="relative min-h-screen md:flex flex-col items-center pt-8 max-w-13 md:max-w-60 w-full border-r border-borderColor text-sm">
@@ -29,12 +40,12 @@ const Sidebar = () => {
       </div>
 
       {image && (
-        <button className="absolute top-0 right-0 flex p-2 gap-1 bg-primary/10 text-primary cursor-pointer">
+        <button  onClick={updateImage} className="absolute top-0 right-0 flex p-2 gap-1 bg-primary/10 text-primary cursor-pointer">
           Save{" "}
           <img
             src={assets.check_icon}
             width={12}
-            onClick={updateImage}
+           
             alt=""
           />
         </button>

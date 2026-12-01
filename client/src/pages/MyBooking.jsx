@@ -1,17 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { assets, dummyMyBookingsData } from "../assets/assets";
 import Title from "../components/Title";
+import axios from "axios";
+import { AppContext } from "../context/AppContext";
+import { toast } from "react-toastify";
 
 const MyBooking = () => {
   const [bookings, setBookings] = useState([]);
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, backendUrl, user } = useContext(AppContext);
 
   const fetchMyBooking = async () => {
-    setBookings(dummyMyBookingsData);
+    try {
+      const { data } = await axios.get(backendUrl + "/api/bookings/users");
+      if (data.success) {
+        setBookings(data.bookings);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
   useEffect(() => {
-    fetchMyBooking();
-  }, []);
+    user && fetchMyBooking();
+  }, [user]);
   return (
     <div className="px-6 md:px-16 lg:px-24 xl:px-32 2xl:px-48 mt-16 text-sm max-w-7xl">
       <Title

@@ -7,6 +7,7 @@ import userRouter from './routes/userRoutes.js'
 import ownerRouter from './routes/ownerRoutes.js'
 import connectCloudinary from './config/cloudinary.js'
 import bookingRouter from './routes/bookingRoutes.js'
+import carRouter from './routes/carRoutes.js'
 
 const app = express()
 
@@ -17,9 +18,10 @@ app.use(cors())
 app.use(express.json())
 
 
-app.use('/api/user', userRouter)
-app.use('/api/owner', ownerRouter)
-app.use('/bookings', bookingRouter)
+app.use('/api/users', userRouter)
+app.use('/api/owners', ownerRouter)
+app.use('/api/bookings', bookingRouter)
+app.use('/api/cars', carRouter)
 
 const PORT = process.env.PORT || 3000
 

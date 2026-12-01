@@ -1,17 +1,54 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { assets } from "../assets/assets";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-
+import { AppContext } from "../context/AppContext";
+import {toast} from 'react-toastify'
 const menuLinks = [
   { name: "Home", path: "/" },
   { name: "Cars", path: "/cars" },
   { name: "My Bookings", path: "/my-bookings" },
 ];
-const Navbar = ({ setShowLogin }) => {
+const Navbar = () => {
   const location = useLocation();
   const [open, setOpen] = useState(false);
+  const {
+    currency,
+    axios,
+    navigate,
+    user,
+    setUser,
+    isOwner,
+    setIsOwner,
+    token,
+    setToken,
+    fetchUserProfile,
+    showLogin,
+    logout,
+    fetchCars,
+    cars,
+    setCars,
+    setShowLogin,
+    pickupDate,
+    setPickupDate,
+    returnDate,
+    setReturnDate,
+    backendUrl
+  } = useContext(AppContext);
 
-  const navigate = useNavigate();
+
+  const changeRole = async () => {
+    try {
+      const { data } = await axios.put(backendUrl + "/api/owners/role");
+      if (data.success) {
+        toast.success(data.message);
+        setIsOwner(true);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
 
   return (
     <div
@@ -39,19 +76,30 @@ const Navbar = ({ setShowLogin }) => {
         </div>
 
         <div className="flex max-sm:flex-col items-start gap-6 sm:items-center">
-          <button onClick={() => navigate("/owner")} className="cursor-pointer">
-            Dashboard
+          <button
+            onClick={() => {
+              isOwner ? navigate("/owner") : changeRole();
+            }}
+            className="cursor-pointer"
+          >
+            {isOwner ? "Dashboard" : "Become owner"}
           </button>
           <button
-            onClick={() => setShowLogin(true)}
+            onClick={() => {
+              user ? logout() : setShowLogin(true);
+            }}
             className="cursor-pointer px-8 py-2 bg-primary hover:bg-primary-dull transition-all text-white rounded-lg"
           >
-            Login
+            {user ? "Logout" : "Login"}
           </button>
         </div>
       </div>
 
-      <button className="sm:hidden cursor-pointer" aria-label="Menu" onClick={()=>setOpen(!open)}>
+      <button
+        className="sm:hidden cursor-pointer"
+        aria-label="Menu"
+        onClick={() => setOpen(!open)}
+      >
         <img src={open ? assets.close_icon : assets.menu_icon} alt="menu" />
       </button>
     </div>

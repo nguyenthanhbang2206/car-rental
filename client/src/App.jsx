@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import Navbar from "./components/Navbar";
 import { Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
@@ -12,15 +12,17 @@ import AddCar from "./pages/owner/AddCar";
 import ManageCars from "./pages/owner/ManageCars";
 import ManageBooking from "./pages/owner/ManageBooking";
 import Login from "./components/Login";
-
+import { ToastContainer } from "react-toastify";
+import { AppContext } from "./context/AppContext";
 const App = () => {
-  const [showLogin, setShowLogin] = useState(false);
+  const {setShowLogin, showLogin} = useContext(AppContext)
   const isOwnerPath = useLocation().pathname.startsWith("/owner");
   return (
     <>
-      {showLogin && <Login setShowLogin={setShowLogin}></Login>}
+      <ToastContainer></ToastContainer>
+      {showLogin && <Login></Login>}
 
-      {!isOwnerPath && <Navbar setShowLogin={setShowLogin}></Navbar>}
+      {!isOwnerPath && <Navbar></Navbar>}
       <Routes>
         <Route path="/" element={<Home></Home>}></Route>
         <Route
